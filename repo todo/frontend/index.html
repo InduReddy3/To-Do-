@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>To Do App</title>
+
+    <style>
+
+        body {
+            font-family: Arial;
+            padding: 30px;
+            background: #f4f4f4;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        input {
+            padding: 10px;
+            width: 250px;
+        }
+
+        button {
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+
+        .todo-card {
+            background: white;
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 5px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <h1>To Do List</h1>
+
+    <input
+        type="text"
+        id="taskInput"
+        placeholder="Enter task"
+    >
+
+    <button onclick="addTodo()">
+        Add Task
+    </button>
+
+    <div id="todoList"></div>
+
+    <script>
+
+async function loadTodos() {
+
+    const response =
+        await fetch("http://127.0.0.1:5000/todos");
+
+    const todos = await response.json();
+
+    const todoList =
+        document.getElementById("todoList");
+
+    todoList.innerHTML = "";
+
+    todos.forEach(todo => {
+
+        todoList.innerHTML += `
+            <div class="todo-card">
+
+                <span>${todo.task}</span>
+
+                <button onclick="editTodo(${todo.id})">
+                    Edit
+                </button>
+
+                <button onclick="deleteTodo(${todo.id})">
+                    Delete
+                </button>
+
+            </div>
+        `;
+    });
+}
+
+async function addTodo() {
+
+    const taskInput =
+        document.getElementById("taskInput");
+
+    const task = taskInput.value;
+
+    await fetch("http://127.0.0.1:5000/todos", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            task: task
+        })
+    });
+
+    taskInput.value = "";
+
+    loadTodos();
+}
+
+async function editTodo(id) {
+
+    const updatedTask =
+        prompt("Enter updated task");
+
+    if(updatedTask === null) {
+        return;
+    }
+
+    await fetch(`http://127.0.0.1:5000/todos/${id}`, {
+
+        method: "PUT",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            task: updatedTask
+        })
+    });
+
+    loadTodos();
+}
+
+async function deleteTodo(id) {
+
+    await fetch(`http://127.0.0.1:5000/todos/${id}`, {
+
+        method: "DELETE"
+    });
+
+    loadTodos();
+}
+
+loadTodos();
+
+</script>
+</body>
+
+</html>
